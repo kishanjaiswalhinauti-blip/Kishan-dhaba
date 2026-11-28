@@ -1,0 +1,45 @@
+50<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kishan Dhaba | Digital Menu</title>
+<style>
+:root{--bg:#10100f;--panel:#1b1b19;--gold:#e6b84f;--muted:#b9b4a8;--red:#a83224}
+*{box-sizing:border-box}body{margin:0;background:#10100f;color:#f8f3e8;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#35140f,#15120f 65%,#3a2a13);padding:30px 18px 24px;text-align:center;border-bottom:1px solid #59401d}
+.logo{font-size:12px;letter-spacing:5px;color:var(--gold);font-weight:800}.brand{font-family:Georgia,serif;font-size:clamp(34px,9vw,54px);font-weight:bold;color:#f4c96c;margin:7px 0}.tag{color:#f5e7c5;margin:0}
+.wrap{max-width:850px;margin:auto;padding:18px}.notice{background:#242018;border:1px solid #59451f;border-radius:14px;padding:12px;color:#f3dca6;text-align:center;font-size:14px}
+h2{font-size:20px;margin:24px 0 12px;color:var(--gold)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button,.btn{border:0;border-radius:999px;padding:10px 16px;background:#30291d;color:#f8e5b7;font-weight:700;cursor:pointer}.tabs button.active,.btn{background:var(--gold);color:#20180a}
+.section{background:var(--panel);border:1px solid #33312b;border-radius:16px;padding:14px;margin:12px 0}.item{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #33312b}.item:last-child{border:0}.name{font-weight:650}.desc{font-size:12px;color:var(--muted);margin-top:3px}.price{color:var(--gold);font-weight:800;white-space:nowrap}.add{background:#393021;color:#f6d98e;border:1px solid #66502b;border-radius:8px;padding:6px 10px;margin-left:8px}
+.cart{position:sticky;bottom:0;background:#171613;border:1px solid #57431f;border-radius:16px;padding:14px;margin:18px 0;box-shadow:0 0 25px #0008}.cartrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}.muted{color:var(--muted);font-size:13px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #504633;background:#111;color:#fff;margin:6px 0 10px}.qrgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.qr{background:#fff;color:#161616;border-radius:12px;padding:10px;text-align:center}.qr img{width:100%;max-width:140px;display:block;margin:5px auto}.qr strong{display:block}.small{font-size:12px;color:#777}.footer{text-align:center;color:#8e887b;padding:25px;font-size:12px}
+</style></head>
+<body>
+<header><div class="logo">WELCOME TO</div><div class="brand">KISHAN DHABA</div><p class="tag">स्वाद ऐसा, जो दिल जीत ले ❤️</p><div style="margin-top:13px;color:#e9d5a6;font-size:13px">PURE VEGETARIAN • FRESH FOOD • GREAT TASTE</div></header>
+<main class="wrap">
+<div class="notice" id="tableNotice">टेबल चुनकर ऑर्डर करें • आपका खाना ताज़ा तैयार होगा</div>
+<div class="tabs" id="tabs"></div><div id="menu"></div>
+<div class="cart"><h2 style="margin:0 0 8px">🛒 आपका ऑर्डर</h2><div id="cartItems" class="muted">अभी कोई आइटम नहीं चुना गया।</div><div class="cartrow"><b>कुल</b><b id="total" style="color:var(--gold)">₹0</b></div><label class="muted" for="customer">आपका नाम (वैकल्पिक)</label><input id="customer" placeholder="नाम लिखें"><button class="btn" style="width:100%" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button><p class="muted">ऑर्डर भेजने से पहले WhatsApp में विवरण जाँच लें।</p></div>
+<section class="section"><h2>📍 टेबल QR कोड</h2><p class="muted">अपनी प्रकाशित वेबसाइट का पूरा URL नीचे डालें। उसी URL से 10 अलग-अलग टेबल QR बनेंगे।</p><label class="muted">Website URL (hosting के बाद यहाँ डालें)</label><input id="baseUrl" placeholder="https://your-site.com" oninput="renderQR()"><div class="qrgrid" id="qrGrid"></div><button class="btn" onclick="window.print()">QR कोड प्रिंट करें</button></section>
+</main><div class="footer">KISHAN DHABA • Thank you for visiting!</div>
+<script>
+const WA="918827092367";
+const menuData=[
+{cat:"Main Course",items:[["Paneer Butter Masala",180],["Shahi Paneer",190],["Kadai Paneer",190],["Dal Tadka",120],["Dal Fry",110],["Mix Veg",150],["Chole Masala",130]]},
+{cat:"Rice & Biryani",items:[["Plain Rice",70],["Jeera Rice",100],["Veg Pulao",130],["Veg Biryani",150]]},
+{cat:"Roti & Naan",items:[["Tawa Roti",10],["Butter Roti",15],["Plain Naan",35],["Butter Naan",45],["Laccha Paratha",40]]},
+{cat:"Snacks",items:[["Veg Sandwich",70],["French Fries",80],["Veg Manchurian",120],["Hakka Noodles",120]]},
+{cat:"Drinks",items:[["Cold Drink",40],["Mineral Water",20],["Sweet Lassi",50],["Tea",15]]}
+];
+let cart={},active=0,table=new URLSearchParams(location.search).get("table");
+if(table && !/^(?:[1-9]|10)$/.test(table))table=null;
+document.getElementById("tableNotice").textContent=table?`आप TABLE ${table} पर हैं • अपना पसंदीदा खाना चुनें`:"मेन्यू देखें और अपना ऑर्डर तैयार करें";
+function renderTabs(){document.getElementById("tabs").innerHTML=menuData.map((m,i)=>`<button class="${i===active?'active':''}" onclick="active=${i};renderMenu()">${m.cat}</button>`).join("")}
+function renderMenu(){renderTabs();let m=menuData[active];document.getElementById("menu").innerHTML=`<section class="section"><h2>${m.cat}</h2>${m.items.map(([n,p])=>`<div class="item"><div><div class="name">${n}</div><div class="desc">Freshly prepared • Veg</div></div><div><span class="price">₹${p}</span><button class="add" onclick="addItem('${n.replace(/'/g,"\\'")}',${p})">+ Add</button></div></div>`).join("")}</section>`}
+function addItem(n,p){cart[n]=(cart[n]||{price:p,qty:0});cart[n].qty++;renderCart()}
+function change(n,d){cart[n].qty+=d;if(cart[n].qty<=0)delete cart[n];renderCart()}
+function renderCart(){let keys=Object.keys(cart);document.getElementById("cartItems").innerHTML=keys.length?keys.map(n=>`<div class="cartrow"><span>${n} × ${cart[n].qty}</span><span>₹${cart[n].price*cart[n].qty} <button class="add" onclick="change('${n.replace(/'/g,"\\'")}',-1)">−</button><button class="add" onclick="change('${n.replace(/'/g,"\\'")}',1)">+</button></span></div>`).join(""):"अभी कोई आइटम नहीं चुना गया।";document.getElementById("total").textContent="₹"+keys.reduce((s,n)=>s+cart[n].price*cart[n].qty,0)}
+function sendOrder(){let keys=Object.keys(cart);if(!keys.length){alert("पहले मेन्यू से आइटम चुनें।");return}let lines=keys.map(n=>`${n} x ${cart[n].qty} = ₹${cart[n].price*cart[n].qty}`);let total=keys.reduce((s,n)=>s+cart[n].price*cart[n].qty,0);let msg=`Namaste Kishan Dhaba!%0AOrder:%0A${encodeURIComponent(lines.join("\n"))}%0A%0ATotal: ₹${total}%0ATable: ${table||"Not selected"}%0AName: ${encodeURIComponent(document.getElementById("customer").value||"Guest")}`;window.open(`https://wa.me/${WA}?text=${msg}`,"_blank")}
+function renderQR(){let base=document.getElementById("baseUrl").value.trim().replace(/\/$/,"");let grid=document.getElementById("qrGrid");if(!base){grid.innerHTML='<p class="small">URL डालते ही 10 QR कोड यहाँ दिखाई देंगे।</p>';return}grid.innerHTML=Array.from({length:10},(_,i)=>{let t=i+1,u=base+(base.includes("?")?"&":"?")+"table="+t;let img="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(u);return `<div class="qr"><strong>KISHAN DHABA</strong><img src="${img}" alt="Table ${t} QR"><b>TABLE ${t}</b><div class="small">Scan to order</div></div>`}).join("")}
+renderMenu();renderCart();renderQR();
+</script></body></html>
